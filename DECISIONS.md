@@ -324,3 +324,26 @@ wake. Days the laptop stays closed are still lost; the run log will show how oft
 **PM note.** The original call wasn't wrong to try (it was the user's preference, and cheap to
 reverse), but it was the wrong default for a product whose value is *uninterrupted history*.
 
+## D-017 · CPCB's bulletin archive disappeared in a site rebuild: what we do about it
+*2026-12-02 · Accepted*
+
+**What happened.** The bulletin backfill (278 dates, Oct 2025 → Jun 2026) failed on every date.
+CPCB rebuilt cpcb.gov.in in late November 2026. The undocumented PDF URL scheme we relied on (D-009,
+flagged as "observed, not documented" in DATA_SOURCES §4) now serves the new site's HTML, and the
+new "Daily AQI Bulletin" page has no content yet. We hold 150 days locally (2026-06-21 → 2026-11-17).
+That's the only copy we have, which shows why the raw-first archive (D-004) exists.
+**Impact.**
+- Phase 3's backtest on the **Oct–Nov 2025 stubble season has no official ground truth** for now.
+- Phase 4's scorecard has official city-day truth only up to 2026-11-17.
+**Options.**
+(a) Wait for CPCB to repopulate the page; re-check weekly; nothing else changes.
+(b) Scrape a mirror or third-party archive: rejected. Unofficial, unknown provenance, and
+"never invent an endpoint" applies doubly to unofficial ones.
+(c) Build our own city-day ground truth: official 24 h NAQI computed from station concentrations
+(OpenAQ history, once there's a key), checked against the 150 bulletin days we do have.
+**Decision.** (a) + (c). The collector gets a circuit breaker (stop after 3 non-PDF responses in a
+row) so a broken source costs 3 requests a day, not 30. The Phase 3 backtest moves to station-derived
+ground truth, validated against the bulletin days we hold. That needs the OpenAQ key.
+**Lesson logged.** An undocumented endpoint is a liability even when it works. DATA_SOURCES.md
+flagged this one as fragile; the raw archive turned that risk into a gap rather than a loss.
+

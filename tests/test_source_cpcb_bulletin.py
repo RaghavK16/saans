@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 from datetime import date, datetime, timezone
 
+import httpx
 import pytest
 import respx
 
@@ -92,3 +93,24 @@ def test_non_pdf_body_is_rejected(short_backfill):
         respx.get(URL).respond(200, html="<html>maintenance</html>")
         recs = CpcbBulletin().collect(ctx)
     assert {r.error for r in recs} == {"response is not a PDF"}
+
+
+def test_circuit_breaker_stops_when_the_site_changes(short_backfill):
+    """Nov 2026: cpcb.gov.in was rebuilt; every bulletin URL returned the new site's HTML."""
+    ctx = make_ctx(short_backfill)
+    ctx.sleep = lambda s: None
+    with respx.mock:
+        route = respx.get(URL).respond(200, html="<!DOCTYPE html><html>new Next.js site</html>")
+        recs = CpcbBulletin().backfill(ctx)
+    assert route.call_count == 3 and len(recs) == 3  # 9 dates wanted, stopped after 3
+    assert {r.error for r in recs} == {"response is not a PDF"}
+
+
+def test_breaker_resets_after_a_good_pdf(short_backfill):
+    ctx = make_ctx(short_backfill)
+    ctx.sleep = lambda s: None
+    bodies = iter([b"<html>x</html>", b"<html>x</html>", FAKE_PDF] + [b"<html>x</html>"] * 10)
+    with respx.mock:
+        respx.get(URL).mock(side_effect=lambda req: httpx.Response(200, content=next(bodies)))
+        recs = CpcbBulletin().backfill(ctx)
+    assert len(recs) == 6  # 2 bad, 1 good, then 3 bad trips the breaker

@@ -25,6 +25,11 @@ PUBLISHED_AFTER = time(16, 30)  # bulletin is the 4 PM value; give CPCB a little
 NOT_PUBLISHED = "not published (CPCB returned its 404 page)"
 GIVE_UP_AFTER_DAYS = 7  # a date still missing a week later is assumed never to appear
 GIVE_UP_AFTER_ATTEMPTS = 2
+NOT_A_PDF = "response is not a PDF"
+# Circuit breaker: this many non-PDF answers in a row means the site itself changed (it did, in
+# Nov 2026: cpcb.gov.in was rebuilt and displaypdf.php now serves the new site's HTML), so stop
+# rather than send dozens of pointless requests every run (DECISIONS.md D-017).
+BREAK_AFTER = 3
 
 
 def bulletin_id(d: date) -> str:
@@ -38,7 +43,7 @@ def validate_pdf(resp: httpx.Response) -> str | None:
         return None
     if b"404.php" in resp.content:
         return NOT_PUBLISHED
-    return "response is not a PDF"
+    return NOT_A_PDF
 
 
 def latest_expected(now_utc: datetime) -> date:
@@ -73,13 +78,21 @@ class CpcbBulletin(Source):
     def _fetch(self, ctx: RunContext, dates: list[date]) -> list[RawRecord]:
         delay = float(ctx.config.source_settings(self.name).get("delay_seconds", 1.0))
         records = []
+        streak = 0
         for i, d in enumerate(dates):
             if i:
                 ctx.sleep(delay)
-            records.append(ctx.fetcher.get(
+            rec = ctx.fetcher.get(
                 self.name, URL, query={"id": bulletin_id(d)}, run_id=ctx.run_id,
                 request_key=d.isoformat(), params={"date": d.isoformat()}, validate=validate_pdf,
-            ))
+            )
+            records.append(rec)
+            streak = streak + 1 if rec.error == NOT_A_PDF else 0
+            if streak >= BREAK_AFTER:
+                log.warning("%s: %d non-PDF responses in a row; the CPCB site has probably changed. "
+                            "Stopping (%d dates left untried). See DATA_SOURCES.md §4.",
+                            self.name, streak, len(dates) - i - 1)
+                break
         return records
 
     def collect(self, ctx: RunContext) -> list[RawRecord]:

@@ -11,7 +11,7 @@ Status legend: ✅ called successfully · 🔑 needs a key (endpoint confirmed, 
 | Open-Meteo Air Quality | Hourly pollutant forecast at any point (home, office, route) | No | ✅ | Forecasts: **no**. Past hours: yes, as analysis (up to 92 days) |
 | Open-Meteo Weather | Wind, boundary-layer height (Delhi + Punjab/Haryana) | No | ✅ | Forecast history: yes (Previous Runs API) |
 | CPCB via data.gov.in | Observed station readings, Delhi + Noida (latest snapshot) | Yes | ✅ with the public sample key | **No**: latest snapshot only |
-| CPCB daily AQI bulletin (PDF) | Official city-level daily AQI: the scorecard's ground truth | No | ✅ | **Yes**: past bulletins are fetchable by date (tested back to 2025-11-01) |
+| CPCB daily AQI bulletin (PDF) | Official city-level daily AQI: the scorecard's ground truth | No | ❌ broken since ~2026-11-23 (site rebuilt) | Was yes; now none. 150 days held locally (2026-06-21 → 2026-11-17) |
 | NASA FIRMS | Fire hotspots, Punjab + Haryana | Optional (MAP_KEY) | ✅ public files · 🔑 area API | Without a key: last 7 days. With a key: by date |
 | OpenAQ v3 | Observed hourly concentrations with history | Yes | 🔑 | Yes, likely (to verify once we have a key) |
 | WAQI / aqicn | Second observed feed + 3–8 day forecast | Yes (token) | 🔑 | **No** |
@@ -86,6 +86,17 @@ Status legend: ✅ called successfully · 🔑 needs a key (endpoint confirmed, 
 3. Put it in `.env` as `DATAGOVIN_API_KEY=…`.
 
 ## 4. CPCB daily AQI bulletin (PDF): official ground truth
+
+> **❌ Broken since about 2026-11-23 (found 2026-12-02).** cpcb.gov.in was rebuilt as a Next.js
+> site. `displaypdf.php?id=…` now returns the new site's HTML for every date (278 out of 278 on
+> 2026-12-02), and `AQI_Bulletin.php` returns "Page Not Found". The new menu's "Daily AQI Bulletin (PDF)"
+> entry points to `/data/daily-air-quality`, but that page is empty: its content call
+> `GET https://cpcb.gov.in/backend/api/pages/fetch-by-menu?url=/data/daily-air-quality` returns
+> `{"success":true,"data":[]}` and the page reads "कोई पेज मौजूद नहीं है" ("no page exists").
+> Not found at `app.cpcbccr.com/ccr_docs/…` or `airquality.cpcb.gov.in/ccr_docs/…` either (both 404).
+> The collector now stops after 3 non-PDF responses in a row (D-017). **Re-check the new page
+> weekly.** When it gets content, its API call (seen in the browser's network log) is the new
+> endpoint to document here before any code uses it.
 
 - **Gives:** official city AQI at **4 PM IST**, defined as the average of the past 24 h. Each city row has:
   category, AQI value, prominent pollutant(s), and stations reporting / total stations.
