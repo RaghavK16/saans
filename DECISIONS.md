@@ -42,7 +42,7 @@ O₃/CO should use their 8 h rolling mean even in instant mode. CAMS is also kno
 ozone over the Indo-Gangetic plain, and the scorecard will tell us.
 
 ## D-003 · Manual runs for now, with no background schedule
-*2026-10-18 · Accepted · Owner: user*
+*2026-10-18 · Superseded by D-016 (2026-12-02) · Owner: user*
 
 **Context.** The original brief asked for a launchd collector. The user chose to run Saans
 manually ("only when I run an execution").
@@ -299,4 +299,28 @@ not to a number we made up. PM-driven hours are unaffected, which covers both wo
 **Known limits.** Route points share grid cells (3 cells for 5 points). The forecast model's
 known Delhi biases pass straight through to the advice. The scorecard (Phase 4) and station-based
 route values (2b) are the fixes.
+
+## D-016 · Reversal of D-003: run daily at 06:00 via launchd
+*2026-12-02 · Accepted · Owner: user · Supersedes D-003*
+
+**What happened.** Under manual runs, Saans stored forecasts on **3 days out of the first month**
+(Oct 18, Nov 6, Nov 17). The gaps between runs were 18 and 11 days. Everything D-003 listed as
+"lost for good" was lost: Open-Meteo forecasts, station snapshots, and any chance of a
+day-by-day scorecard for that period. The brief's "⚠ N days since the previous run" warning
+did its job of making the cost visible, but a warning doesn't change behaviour.
+**Options.**
+(a) Keep manual runs and add reminders: relies on the same habit that already failed.
+(b) launchd once a day at 06:00: the template was already in `ops/`; two commands to install.
+(c) launchd every hour: more station snapshots, but the Mac sleeps most nights, so it would mostly
+fire in catch-up bursts.
+(d) Move collection to the cloud now (e.g. GitHub Actions): never misses a day, but needs
+persistent storage for the raw archive and a secrets setup. This is the Phase 5 move, brought forward.
+**Decision.** (b) now. 06:00 means the brief is ready before the 08:00 workout slot and the
+09:00 commute window. CAMS updates every 12 h, so one run a day captures one forecast issue a day,
+which is enough for the scorecard.
+**Known limits.** launchd doesn't run while the Mac sleeps: a missed 06:00 run fires once on
+wake. Days the laptop stays closed are still lost; the run log will show how often that happens.
+**Revisit if.** The run log shows more than ~1 missed day a week. Then do (d).
+**PM note.** The original call wasn't wrong to try (it was the user's preference, and cheap to
+reverse), but it was the wrong default for a product whose value is *uninterrupted history*.
 

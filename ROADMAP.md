@@ -3,9 +3,9 @@
 Each phase ships something usable and has a definition of "done" that can be checked.
 The order and its reasoning are in [DECISIONS.md](DECISIONS.md) (D-007).
 
-**Running Saans:** you run one command, `saans run`, and it collects, stores and writes
-today's brief. There is no background schedule for now (D-003). Run it once every morning:
-any day you skip loses that day's forecasts and station snapshot for good.
+**Running Saans:** `saans run` collects, stores and writes today's brief. Since 2026-12-02 it
+runs daily at 06:00 via launchd (D-016, which replaced manual runs, D-003). You can also run it
+any time with `saans run` or `/saans` in Claude Code.
 
 ---
 
