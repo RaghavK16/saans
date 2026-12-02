@@ -95,3 +95,9 @@ def test_short_names():
     from saans.plan.commute import short_name
     assert short_name("Model Town, Delhi") == "Model Town"
     assert short_name("Noida (sector not set — edit me)") == "Noida"
+
+
+def test_only_the_last_stop_bad_says_near_it():
+    # return leg ends at home; "recirculate from Model Town onward" made no sense there
+    dep = evaluate(route(office=150), at(9), 75)
+    assert recirculation(dep, 100) == "recirculate as you near Office"

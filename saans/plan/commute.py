@@ -92,6 +92,8 @@ def recirculation(dep: Departure, threshold: float) -> str:
         return "fresh-air mode is fine"
     first = bad.index(True)
     if all(bad[first:]):  # one switch point is the easiest instruction to follow
+        if first == len(bad) - 1:  # only the last stop is bad
+            return f"recirculate as you near {dep.samples[first].place}"
         return f"recirculate from {dep.samples[first].place} onward"
     if sum(bad) / len(bad) >= MOSTLY_BAD:
         clean = ", ".join(s.place for s, b in zip(dep.samples, bad) if not b)

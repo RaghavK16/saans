@@ -60,8 +60,9 @@ def open_context(
     command: str,
     *,
     client: httpx.Client | None = None,
-    clock: Callable[[], datetime] = utcnow,
+    clock: Callable[[], datetime] | None = None,
 ) -> RunContext:
+    clock = clock or (lambda: utcnow())  # resolved at call time, so tests can patch utcnow
     conn = db.connect(config.db_path)
     store = RawStore(conn, config.raw_dir, config.secrets.all_values())
     client = client or httpx.Client(

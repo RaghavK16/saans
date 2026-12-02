@@ -68,8 +68,15 @@ def recommend_office_days(route: list[Outlook], routine: dict, now: datetime) ->
         return Recommendation("office_days", f"Office days ({which}): no forecast yet", reasons, ok=False)
 
     picks = sorted(known[:want], key=lambda s: s.day)
-    headline = (f"Office days ({which}): {', '.join(s.label for s in picks)} look best "
-                f"(commute ~{min(s.score for s in picks):.0f}–{max(s.score for s in picks):.0f})")
+    lo, hi = min(s.score for s in picks), max(s.score for s in picks)
+    commute = f"~{lo:.0f}" if round(lo) == round(hi) else f"~{lo:.0f}–{hi:.0f}"
+    if len(days) == 1:
+        headline = f"Office days ({which}): only {picks[0].label} left (commute {commute})"
+    elif len(picks) == 1:
+        headline = f"Office days ({which}): {picks[0].label} looks best (commute {commute})"
+    else:
+        headline = (f"Office days ({which}): {', '.join(s.label for s in picks)} look best "
+                    f"(commute {commute})")
     rest = [s for s in known if s not in picks]
     if rest:
         worst = max(rest, key=lambda s: s.score)

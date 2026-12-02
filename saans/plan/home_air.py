@@ -61,10 +61,13 @@ def recommend_home_air(home: Outlook, thresholds: dict, now: datetime) -> Recomm
     spike = next((h for h in horizon if h.instant.value >= spike_at), None)
     if spike:
         peak = worst(h for h in horizon if h.local_time >= spike.local_time)
-        headline += f", on high from {spike.local_time:%H:%M}"
-        reasons.append(f"Spike: instant NAQI reaches {spike.instant.value} at {spike.local_time:%H:%M}, "
+        already = spike.local_time <= now  # the spike hour is the one we're in
+        headline += ", on high now" if already else f", on high from {spike.local_time:%H:%M}"
+        reasons.append(f"Spike: instant NAQI {'is already' if already else 'reaches'} "
+                       f"{spike.instant.value} {'now' if already else 'at ' + spike.local_time.strftime('%H:%M')}, "
                        f"peaking at {peak.instant.value} ({peak.local_time:%H:%M}, "
-                       f"{'/'.join(peak.instant.prominent)}). Close windows before then.")
+                       f"{'/'.join(peak.instant.prominent)}). "
+                       + ("Keep windows shut." if already else "Close windows before then."))
 
     night = [h for h in horizon if h.local_time.time() >= NIGHT_START or h.local_time.date() > now.date()]
     if night:

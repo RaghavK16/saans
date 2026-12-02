@@ -69,3 +69,17 @@ def test_late_in_the_week_notes_the_limit():
 def test_no_data():
     r = recommend_office_days(week_route({}), ROUTINE, at(7, day=MON))
     assert not r.ok and r.headline == "Office days (this week): no forecast yet"
+
+
+def test_single_day_left_reads_naturally():
+    # Friday morning: only Friday remains ("Fri look best (~218–218)" was the old output)
+    fri = date(2026, 10, 23)
+    route = week_route({0: 218}, start=fri, days=1)
+    r = recommend_office_days(route, ROUTINE, at(7, day=fri))
+    assert r.headline == "Office days (this week): only Fri left (commute ~218)"
+
+
+def test_single_known_day_among_several():
+    route = week_route({0: 150})  # only Monday forecast so far
+    r = recommend_office_days(route, ROUTINE, at(7, day=MON))
+    assert r.headline.startswith("Office days (this week): Mon looks best (commute ~150)")

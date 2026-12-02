@@ -47,3 +47,11 @@ def test_past_hours_are_ignored():
 def test_no_data():
     r = rec({}, default=None)
     assert not r.ok and "no forecast" in r.headline
+
+
+def test_spike_already_under_way_says_now():
+    # 02:25 with the 01:30 row already above 200: "from 01:30" read like a past instruction
+    r = rec({1: 303, 2: 302, 3: 300}, default=140, now=at(2, 25))
+    assert r.headline == "Windows: keep closed; purifier on, on high now"
+    spike = next(x for x in r.reasons if x.startswith("Spike"))
+    assert spike.startswith("Spike: instant NAQI is already 303 now") and spike.endswith("Keep windows shut.")
