@@ -20,6 +20,8 @@ cp .env.example .env            # optional keys; see DATA_SOURCES.md
 .venv/bin/saans run             # collect everything, write out/brief-YYYY-MM-DD.{md,html}
 ```
 
+On the author's Mac it runs daily at 06:00 via launchd (template in `ops/`, DECISIONS.md D-016).
+
 Other commands: `saans collect`, `saans brief`, `saans reparse` (rebuild parsed tables from the
 raw archive), `saans backfill cpcb_bulletin` (fetch the bulletin archive back to Oct 2025).
 Tests run fully offline: `.venv/bin/pytest`.
