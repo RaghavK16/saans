@@ -182,6 +182,14 @@ def dispatch(command: str, config: Config, args: argparse.Namespace) -> int:
     else:
         outcomes = collect(ctx)
     status = finish(ctx, outcomes)
+    if command in ("run", "collect"):
+        try:  # a derived assessment must never break collection
+            from saans.plan import stubble_inputs
+
+            a = stubble_inputs.record(ctx.conn, config, ctx.now, ctx.run_id)
+            log.info("stubble: %s", a.headline)
+        except Exception:
+            log.exception("stubble assessment failed")
 
     for o in outcomes:
         print(f"  {o.status:<8} {o.source:<20} {o.detail}")

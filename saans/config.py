@@ -60,8 +60,10 @@ class Config:
     route_points: list[Point]
     wind_points: list[Point]
     fire_bbox: tuple[float, float, float, float]
+    fire_exclude: list[tuple[float, float, float, float]]
     routine: dict[str, Any]
     thresholds: dict[str, float]
+    stubble: dict[str, float]
     sources: dict[str, dict[str, Any]]
     secrets: Secrets
 
@@ -133,8 +135,10 @@ def load_config(path: Path | str | None = None, env_file: Path | str | None = No
         route_points=[_point(p["key"], p) for p in route.get("points", [])],
         wind_points=[_point(p["key"], p) for p in raw.get("wind_points", [])],
         fire_bbox=bbox,  # type: ignore[arg-type]
+        fire_exclude=[tuple(float(x) for x in box) for box in raw.get("fire_region", {}).get("exclude", [])],
         routine=raw.get("routine", {}),
         thresholds={k: float(v) for k, v in raw.get("thresholds", {}).items()},
+        stubble={k: float(v) for k, v in raw.get("stubble", {}).items()},
         sources=raw.get("sources", {}),
         secrets=load_secrets(env_path),
     )

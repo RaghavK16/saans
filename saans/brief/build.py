@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from saans.config import Config, Point
 from saans.plan import Plan, make_plan
+from saans.plan.stubble_inputs import assess_now
 from saans.plan.outlook import HourAir, Outlook, load_outlooks
 FIRST_HOUR, LAST_HOUR = 6, 23  # IST hours shown in the outlook
 STALE_RUN_GAP = timedelta(hours=26)
@@ -174,7 +175,8 @@ def build_brief(conn: sqlite3.Connection, config: Config, now: datetime) -> Brie
         bulletins_stored=bulletins,
         same_grid_cell=len(grids) == 1,
         routine=config.routine,
-        plan=make_plan(outlooks, config, local_now) if outlooks["home"].available else None,
+        plan=(make_plan(outlooks, config, local_now, assess_now(conn, config, now))
+              if outlooks["home"].available else None),
     )
     if gap and gap > STALE_RUN_GAP:
         missed = gap.days

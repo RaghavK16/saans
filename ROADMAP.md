@@ -83,27 +83,23 @@ Goal: from your first `saans run`, store everything we'll ever need. Minimal bri
 when to recirculate? which days to go in?", each with a reason ✅, scenario tests pass ✅,
 and the 5-line summary arrives on WhatsApp after `saans run` (2b).
 
-## Phase 3: Stubble-fire early warning (heuristic v1)
-Built before the scorecard because peak burning season (roughly late Oct to mid Nov) is now,
-and the scorecard data is being collected from Phase 1 regardless.
-- Plain-English heuristic, documented in `docs/stubble_heuristic.md`:
-  1. **Fire load:** VIIRS hotspots in Punjab + Haryana over the last 24/48 h, weighted by FRP
-     (counts filtered to the two states; the bounding box also covers Delhi and parts of
-     Rajasthan and Himachal).
-  2. **Transport:** share of forecast hours in the next 24–48 h with winds over the fire belt
-     *from* roughly 270–340° (WNW–NNW, blowing toward Delhi) at a speed that carries smoke without
-     scattering it.
-  3. **Trapping:** low boundary layer × low wind in Delhi (the ventilation index) on the arrival day.
-  4. Combine into **none / watch / likely**, always with the numbers that drove the result.
-- Storage designed for an ML model later: a `features` table with an `as_of` timestamp (no
-  look-ahead leakage), labels drawn from bulletin AQI, and predictions stored as forecasts from
-  source `saans-stubble-v1`, so the heuristic is scored by the same scorecard.
-- **Backtest on last season** using the 2025 bulletins, the FIRMS archive and the Open-Meteo
-  historical weather/previous runs. This is the portfolio centrepiece: "here is how often the
-  heuristic would have warned correctly".
+## Phase 3: Stubble-fire early warning
 
-**Done when:** the brief shows the warning with its reasons, and the backtest report for
-Oct–Nov 2025 is in `docs/` (hit rate, false alarms, lead time).
+### 3a: Live heuristic ✅ (2026-12-04)
+- `saans/plan/stubble.py`: fire load (busiest satellite, Delhi-NCR excluded) × transport
+  (850 hPa wind toward Delhi from 6 belt points) × trapping (Delhi daytime ventilation)
+  → none / watch / likely / unknown, with the numbers behind each call. Plain English in
+  [docs/stubble_heuristic.md](docs/stubble_heuristic.md); choices in D-018.
+- Every run stores its assessment and all inputs (`stubble_assessments`) for a future model.
+- The 6th summary line in the brief. Live from the end of the 2026 season, so expect "none" until Oct 2027.
+
+### 3b: Backtest (blocked on ground truth)
+- CPCB's bulletin archive went offline in the site rebuild (D-017). Use OpenAQ station history
+  (needs a key) to compute city-day NAQI for Oct–Nov 2025, validated against the 150 bulletin days we hold.
+- FIRMS archive (`*_SP` products via the area API, needs the MAP_KEY) and Open-Meteo historical
+  weather / previous runs for 2025 inputs.
+
+**Done when:** the backtest report for Oct–Nov 2025 is in `docs/` (hit rate, false alarms, lead time).
 
 ## Phase 4: Forecast scorecard
 - Parse every stored forecast into one `forecasts` table: source, issued_at, valid_for, lead time,

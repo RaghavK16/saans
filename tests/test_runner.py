@@ -132,3 +132,22 @@ def test_cli_run_writes_brief_and_exits_zero(fast, fixtures_dir, monkeypatch, ca
 
 def test_cli_backfill_unknown_source(fast, capsys):
     assert main(["--config", str(fast.root / "config.yaml"), "backfill", "nope"]) == 2
+
+
+def test_cli_run_records_a_stubble_assessment(fast, fixtures_dir, monkeypatch):
+    import yaml
+    path = fast.root / "config.yaml"
+    data = yaml.safe_load(path.read_text())
+    data["sources"]["cpcb_bulletin"].update(delay_seconds=0, max_per_run=1)
+    path.write_text(yaml.safe_dump(data, allow_unicode=True))
+    monkeypatch.setattr(runner, "utcnow", lambda: NOW)
+    with respx.mock(assert_all_called=False) as router:
+        mock_all(router, fixtures_dir)
+        assert main(["--config", str(path), "run"]) == 0
+    conn = db.connect(fast.db_path)
+    (row,) = conn.execute("SELECT as_of, version, level, valid_from, valid_to, features_json "
+                          "FROM stubble_assessments").fetchall()
+    assert row["as_of"] == "2026-10-18T11:56:00Z" and row["version"] == "stubble-v1"
+    assert row["valid_from"] == "2026-10-18T23:56:00Z" and row["valid_to"] == "2026-10-20T11:56:00Z"
+    assert row["level"] in ("none", "watch", "likely", "unknown")
+    assert '"version": "stubble-v1"' in row["features_json"]

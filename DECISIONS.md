@@ -347,3 +347,26 @@ ground truth, validated against the bulletin days we hold. That needs the OpenAQ
 **Lesson logged.** An undocumented endpoint is a liability even when it works. DATA_SOURCES.md
 flagged this one as fragile; the raw archive turned that risk into a gap rather than a loss.
 
+## D-018 · Stubble-smoke warning v1: three numbers, a lookup table, everything stored
+*2026-12-04 · Accepted · Plain-English write-up: docs/stubble_heuristic.md*
+
+**Context.** The original brief asked for "a transparent heuristic, documented in plain English,
+with storage designed so a trained model can replace it". The user chose to ship the live warning
+before the 2025 backtest, since CPCB's archive is offline (D-017).
+**Choices and rejected alternatives.**
+
+| Question | Choice | Rejected | Why |
+|---|---|---|---|
+| Fire load across 3 satellites | Busiest satellite's 24 h count | Sum; mean | The sum triple-counts one fire. The mean collapsed when S-NPP went silent after 3 Nov 2026 (0 detections) |
+| Which fires count | Punjab/Haryana bbox minus a Delhi-NCR box | True state polygons | Polygons need a boundary dataset (licensing, and Indian border data is sensitive to get right); the rectangle is stated as a limitation |
+| Thresholds | 150 / 300 detections, calibrated on 2026 data | Literature values in the thousands | Ours are per-satellite counts in our box; 2026 peak days ran 290–460, shoulders 150–300 |
+| Wind height | 850 hPa (~1.5 km), 10 m as fallback | 10 m only | Crop smoke rides the mixed layer; surface wind is noisy and slowed by the ground |
+| "Toward Delhi" | Per-point bearing to Delhi ± 35° | One fixed sector (270–340°) | From Hisar, Delhi lies due east-ish; from Amritsar it's south-east. One sector is wrong for half the points |
+| Trapping | Daytime max ventilation index < 6,000 m²/s | Overnight minimum | It's always poor at night; whether *daytime* can flush the city is what separates bad days |
+| Missing data | "unknown" | Default to "none" | A false all-clear is the most harmful output (same rule as D-015) |
+| Storage | Every assessment + all inputs as of that moment (`stubble_assessments.features_json`) | Store only the level | Gives a trained successor labelled, look-ahead-free rows, and lets versions compete on the scorecard |
+
+**Status.** It goes live at the end of the 2026 season, so live calls will mostly read "none" until
+October 2027. The backtest waits on OpenAQ ground truth (D-017).
+**Revisit if.** The backtest's hit rate or false alarms are poor, or a successor model beats it on the scorecard.
+

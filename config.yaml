@@ -37,6 +37,21 @@ route:
 fire_region:
   name: Punjab + Haryana
   bbox: [73.8, 27.6, 77.6, 32.6]
+  # Fires inside these boxes don't count toward stubble load: Delhi-NCR's own burning is local,
+  # not stubble (D-018). [west, south, east, north]
+  exclude: [[76.8, 28.3, 77.6, 28.95]]
+
+# Stubble-smoke heuristic v1 thresholds (docs/stubble_heuristic.md, D-018).
+stubble:
+  fires_elevated: 150
+  fires_high: 300
+  window_hours: 36
+  direction_tolerance_deg: 35
+  speed_min_kmh: 8
+  speed_max_kmh: 40
+  transport_partial: 0.25
+  transport_favourable: 0.5
+  ventilation_poor_m2s: 6000
 
 # Points where we record wind/boundary-layer forecasts: the fire belt plus Delhi.
 wind_points:

@@ -11,6 +11,7 @@ from saans.plan.home_air import recommend_home_air
 from saans.plan.office_days import recommend_office_days
 from saans.plan.outlook import Outlook
 from saans.plan.rules import Recommendation, value_range
+from saans.plan.stubble import StubbleAssessment
 from saans.plan.workout import recommend_workout
 
 
@@ -36,15 +37,16 @@ def air_headline(home: Outlook, now: datetime) -> str:
     return line
 
 
-def make_plan(outlooks: dict[str, Outlook], config: Config, now: datetime) -> Plan:
+def make_plan(outlooks: dict[str, Outlook], config: Config, now: datetime,
+              stubble: StubbleAssessment | None = None) -> Plan:
     home = outlooks["home"]
     route = [home] + [outlooks[p.key] for p in config.route_points] + [outlooks["office"]]
-    return Plan(
-        air_headline(home, now),
-        [
-            recommend_workout(home, config.routine, config.thresholds, now),
-            recommend_home_air(home, config.thresholds, now),
-            recommend_commute(route, config.routine, config.thresholds, now),
-            recommend_office_days(route, config.routine, now),
-        ],
-    )
+    recs = [
+        recommend_workout(home, config.routine, config.thresholds, now),
+        recommend_home_air(home, config.thresholds, now),
+        recommend_commute(route, config.routine, config.thresholds, now),
+        recommend_office_days(route, config.routine, now),
+    ]
+    if stubble is not None:
+        recs.append(Recommendation("stubble", stubble.headline, stubble.reasons, stubble.ok))
+    return Plan(air_headline(home, now), recs)

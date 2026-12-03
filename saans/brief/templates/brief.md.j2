@@ -67,11 +67,10 @@ No detections in the last 24 h.
 | {{ product }} | {{ count }} | {{ '%.0f' | format(frp) }} |
 {% endfor %}
 
-_Raw counts only. The early-warning heuristic (fires × wind × trapping) arrives in Phase 3._
+_Detections per satellite, Delhi-NCR included. The stubble warning in the plan uses the busiest satellite and leaves Delhi-NCR out (docs/stubble_heuristic.md)._
 {% endif %}
 
 ## Coming next
-- Stubble-smoke early warning 24–48 h ahead (Phase 3)
 - Forecast scorecard: who predicts Delhi's AQI best (Phase 4)
 
 ## Data health

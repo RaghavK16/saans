@@ -105,11 +105,13 @@ def test_plan_is_built_from_stored_forecasts_and_rendered_first(config, fixtures
     ctx = _collected(config, fixtures_dir)
     b = build_brief(ctx.conn, config, NOW)  # Sunday 17:26 IST
     lines = b.plan.summary_lines
-    assert len(lines) == 5
+    assert len(lines) == 6
     assert lines[0].startswith("Air (home), rest of today: instant NAQI")
     assert lines[1].startswith("Workout: ")            # 20-21 slot still ahead
     assert lines[3] == "Commute: none (weekend)"
     assert lines[4].startswith("Office days (next week): ")
+    assert lines[5].startswith("Stubble smoke: ")  # 264 fixture detections are on 17 Oct, > 24 h old
+    assert "**Stubble smoke**" in render(b, IST)["md"]
     md = render(b, IST)["md"]
     assert md.index("## Today's plan") < md.index("## Today's outlook")
     assert "**Purifier & windows**" in md

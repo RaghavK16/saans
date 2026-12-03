@@ -93,12 +93,11 @@ Open-Meteo / CAMS, fetched {{ loc.issued_at | local_time }} IST · grid {{ '%.2f
 <tr><th>Satellite product</th><th class="num">Detections</th><th class="num">Total FRP (MW)</th></tr>
 {% for product, (count, frp) in b.fires_24h.items() %}<tr><td>{{ product }}</td><td class="num">{{ count }}</td><td class="num">{{ '%.0f' | format(frp) }}</td></tr>{% endfor %}
 </table></div>
-<p class="muted">Raw counts only. The early-warning heuristic (fires × wind × trapping) arrives in Phase 3.</p>
+<p class="muted">Detections per satellite, Delhi-NCR included. The stubble warning in the plan uses the busiest satellite and leaves Delhi-NCR out.</p>
 {% endif %}
 
 <h2>Coming next</h2>
 <ul>
-<li>Stubble-smoke early warning 24–48 h ahead (Phase 3)</li>
 <li>Forecast scorecard: who predicts Delhi's AQI best (Phase 4)</li>
 </ul>
 

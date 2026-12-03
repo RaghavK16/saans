@@ -19,6 +19,7 @@ TOPIC_TITLES = {
     "home_air": "Purifier & windows",
     "commute": "Commute",
     "office_days": "Office days",
+    "stubble": "Stubble smoke",
 }
 
 
