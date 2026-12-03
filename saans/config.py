@@ -138,7 +138,7 @@ def load_config(path: Path | str | None = None, env_file: Path | str | None = No
         fire_exclude=[tuple(float(x) for x in box) for box in raw.get("fire_region", {}).get("exclude", [])],
         routine=raw.get("routine", {}),
         thresholds={k: float(v) for k, v in raw.get("thresholds", {}).items()},
-        stubble={k: float(v) for k, v in raw.get("stubble", {}).items()},
+        stubble=dict(raw.get("stubble", {})),  # YAML keeps 150 an int, so it prints as "150"
         sources=raw.get("sources", {}),
         secrets=load_secrets(env_path),
     )

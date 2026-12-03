@@ -173,7 +173,7 @@ def assess(inp: StubbleInputs, params: dict | None = None) -> StubbleAssessment:
     # combine -----------------------------------------------------------------------------
     reasons = [fire_line, wind_line, vent_line]
     if fires < p["fires_elevated"]:
-        level, why = "none", f"few fires ({fires} < {p['fires_elevated']})"
+        level, why = "none", f"few fires: {fires} in 24 h, threshold {p['fires_elevated']}"
     elif share < p["transport_partial"]:
         level, why = "none", "winds aren't carrying smoke toward Delhi"
     elif share >= p["transport_favourable"] and (fires >= p["fires_high"] or trapping):

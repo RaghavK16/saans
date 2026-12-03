@@ -62,7 +62,7 @@ def test_busy_belt_but_southeasterly_winds_is_none():
 
 def test_few_fires_is_none_even_with_perfect_winds():
     a = run(fires(70), winds(toward_delhi=True))
-    assert a.level == "none" and "few fires (70 < 150)" in a.headline
+    assert a.headline == "Stubble smoke: none (few fires: 70 in 24 h, threshold 150)"
 
 
 def test_shoulder_season_needs_trapping_to_reach_likely():
@@ -103,3 +103,9 @@ def test_missing_inputs_are_unknown_not_none():
 def test_only_the_forecast_window_counts():
     past = [WindSample(k, la, lo, NOW - timedelta(hours=5), 330, 18) for k, (la, lo) in BELT.items()]
     assert run(fires(400), past).level == "unknown"
+
+
+def test_config_numbers_print_without_decimals(config):
+    from saans.plan.stubble import assess
+    a = assess(StubbleInputs(NOW, fires(70), winds(toward_delhi=True), vent(), DELHI), config.stubble)
+    assert "threshold 150)" in a.headline and "next 36 h" in a.reasons[1] and "6,000)" in a.reasons[2]
