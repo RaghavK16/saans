@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml  # setup-python looks for requirements.txt otherwise
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Test (offline; pytest-socket blocks the network)
+        run: pytest

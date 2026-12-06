@@ -370,3 +370,18 @@ before the 2025 backtest, since CPCB's archive is offline (D-017).
 October 2027. The backtest waits on OpenAQ ground truth (D-017).
 **Revisit if.** The backtest's hit rate or false alarms are poor, or a successor model beats it on the scorecard.
 
+## D-019 · MIT license, and a README written for strangers
+*2026-12-06 · Accepted · Owner: user delegated the choice*
+
+**Context.** The repo has been public since October, but with no license, which legally means
+"all rights reserved": people could read it but not reuse it. A fresh clone did install and run
+in 15 s (244 tests passed), yet the README assumed the reader was the author.
+**Options.** MIT, Apache-2.0, GPL-3.0, or no license.
+**Decision.** MIT. It's the shortest permissive license and the one most readers recognise. Apache-2.0's
+main extra is an explicit patent grant, which is irrelevant for a personal planner. GPL would push
+copyleft onto anyone adapting it for their own city, which works against the point of sharing it.
+Third-party *data* keeps its own terms (Open-Meteo CC BY 4.0, WAQI no redistribution), and the README says so.
+**Also.** The README was rewritten for a newcomer: a "make it yours" table for `config.yaml`,
+requirements, a sample plan, Linux cron next to launchd, the CPCB outage explained up front, and
+a CI badge backed by GitHub Actions running the offline test suite on every push.
+
